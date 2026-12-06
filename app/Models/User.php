@@ -14,7 +14,7 @@ class User extends Authenticatable implements CanResetPasswordContract
 
     use Notifiable, CanResetPassword;
 
-    protected $table = 'Users';
+    protected $table = 'users';
     protected $primaryKey = 'id';
 
     protected $fillable = [

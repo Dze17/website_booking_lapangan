@@ -40,14 +40,47 @@ Aplikasi web untuk mengelola reservasi lapangan futsal dan badminton — menggan
 
 5 tabel inti dengan relasi sebagai berikut:
 
-![gambar](public/images/logo.svg)
-
+![ERD SM Sport Center]()
 
 - **users** — pelanggan & admin dibedakan lewat kolom `role`  
 - **lapangan** — data lapangan, harga, status, fasilitas  
 - **reservasi** — jantung sistem, dengan `UNIQUE(lapangan_id, tanggal_main, jam_mulai)` untuk mencegah double booking di level database  
 - **pembayaran** — mendukung pembayaran bertahap (DP → Pelunasan)  
 - **notifikasi** — log pengiriman notifikasi ke pelanggan
+
+>   
+> 📁 Taruh file `ERD_SM_Sport_Center.png` di folder `docs/erd.png` supaya gambar di atas tampil di GitHub.
+
+## Menjalankan dengan Docker
+
+Persyaratan: Docker Desktop (atau Docker Engine) dengan Docker Compose.
+
+```bash
+cp .env.example .env
+docker compose build
+docker compose run --rm app php artisan key:generate --show
+```
+
+Salin key yang ditampilkan ke `APP_KEY` pada `.env`, lalu jalankan:
+
+```bash
+docker compose up --build -d
+docker compose exec app php artisan storage:link
+docker compose exec app php artisan migrate --seed
+```
+
+Buka aplikasi di `http://localhost:8000`. Database MySQL dan file upload disimpan pada Docker volumes, jadi tetap tersedia setelah container dihentikan atau dibuat ulang. Untuk memindahkan data ke perangkat lain, salin project dan pindahkan volume dengan backup/restore; volume tidak ikut tersalin bersama source code. Jangan jalankan `docker compose down -v` kecuali memang ingin menghapus database dan upload.
+
+phpMyAdmin tersedia di `http://localhost:8081`. Login dengan server `db`, username `DOCKER_DB_USERNAME`, dan password `DOCKER_DB_PASSWORD` dari `.env` (default: `laravel` / `laravel`).
+
+Perintah praktis:
+
+```bash
+docker compose logs -f app
+docker compose down
+```
+
+Jika source code atau dependency berubah, jalankan kembali `docker compose up --build -d`.
 
 ## Instalasi
 
